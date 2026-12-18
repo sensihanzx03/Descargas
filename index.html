@@ -1,10 +1,326 @@
-<!DOCTYPE html><html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><link rel="stylesheet" type="text/css" href="cid:css-e2b334fa-e28b-4d04-b561-e2b0255bab94@mhtml.blink" />
-
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#050709">
 <title>SENSI HANZX • Centro de Descargas</title>
 
+<style>
+* { box-sizing: border-box; }
+:root { color-scheme: dark; }
 
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 25px 14px;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #fff;
+    background-color: #050709;
+    background-image:
+        linear-gradient(rgba(0,255,255,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,255,.035) 1px, transparent 1px);
+    background-size: 25px 25px;
+}
+
+header {
+    max-width: 650px;
+    margin: 0 auto 30px;
+    text-align: center;
+}
+
+.logo {
+    color: #00f7ff;
+    font-size: clamp(28px, 7vw, 42px);
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-shadow: 0 0 18px rgba(0,247,255,.45);
+}
+
+.subtitle {
+    margin-top: 9px;
+    color: #aab8c2;
+    font-size: 12px;
+    letter-spacing: 3px;
+}
+
+.line {
+    width: 100px;
+    height: 3px;
+    margin: 18px auto 0;
+    border-radius: 10px;
+    background: #00f7ff;
+    box-shadow: 0 0 12px #00f7ff;
+}
+
+#lista {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+    max-width: 650px;
+    margin: auto;
+}
+
+.card {
+    position: relative;
+    overflow: hidden;
+    padding: 20px;
+    border: 1px solid rgba(0,247,255,.35);
+    border-radius: 15px;
+    background: rgba(8,14,19,.96);
+    box-shadow: 0 0 18px rgba(0,247,255,.06);
+}
+
+.card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #00f7ff, transparent);
+}
+
+.estado {
+    display: inline-block;
+    margin-bottom: 12px;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+}
+
+.estado.disponible { color: #00f7a5; }
+.estado.mantenimiento { color: #ffd43b; }
+.estado.parchado { color: #ff3548; }
+
+.titulo {
+    margin: 0 0 18px;
+    overflow-wrap: anywhere;
+    color: #fff;
+    font-size: 21px;
+    font-weight: 900;
+}
+
+.dato {
+    margin: 12px 0;
+    padding: 11px;
+    border: 1px solid #202d35;
+    border-radius: 8px;
+    background: #0c1217;
+}
+
+.etiqueta {
+    display: block;
+    margin-bottom: 7px;
+    color: #00f7ff;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1.3px;
+}
+
+.valor {
+    color: #dce6eb;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+}
+
+.key-fila {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.key-texto {
+    flex: 1;
+    min-width: 100px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.botones {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.boton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 45px;
+    padding: 12px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.boton:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.15);
+}
+
+.descargar {
+    color: #001014;
+    background: #00f7ff;
+    box-shadow: 0 0 12px rgba(0,247,255,.18);
+}
+
+.getkey {
+    border-color: #00f7ff;
+    color: #00f7ff;
+    background: #081318;
+}
+
+.copy {
+    width: auto;
+    min-height: 34px;
+    padding: 9px 12px;
+    color: #001b0c;
+    background: #00f58a;
+    font-size: 10px;
+    letter-spacing: .5px;
+}
+
+.aviso { color: #ffcf70; }
+
+footer {
+    max-width: 650px;
+    margin: 30px auto 0;
+    color: #64747e;
+    font-size: 10px;
+    text-align: center;
+    letter-spacing: 1.5px;
+}
+
+/* PANTALLA DE MANTENIMIENTO */
+#pantallaMantenimiento {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 22px;
+    background: rgba(0,5,9,.96);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+}
+
+#pantallaMantenimiento.activo {
+    display: flex;
+}
+
+.aviso-mantenimiento {
+    position: relative;
+    width: 100%;
+    max-width: 680px;
+    padding: 28px 20px;
+    overflow: hidden;
+    text-align: center;
+    border: 2px solid #00f7ff;
+    border-radius: 20px;
+    background: rgba(8,14,19,.98);
+    box-shadow:
+        0 0 18px rgba(0,247,255,.35),
+        inset 0 0 24px rgba(0,247,255,.04);
+    animation:
+        entradaAviso .55s ease-out,
+        brilloAviso 2s ease-in-out infinite alternate;
+}
+
+.aviso-mantenimiento::before,
+.aviso-mantenimiento::after {
+    content: "";
+    position: absolute;
+    width: 65px;
+    height: 2px;
+    background: #00f7ff;
+    box-shadow: 0 0 10px #00f7ff;
+}
+
+.aviso-mantenimiento::before {
+    top: 14px;
+    left: 15px;
+}
+
+.aviso-mantenimiento::after {
+    bottom: 14px;
+    right: 15px;
+}
+
+.icono-seguridad {
+    color: #00f7ff;
+    font-size: 36px;
+    line-height: 1;
+    margin-bottom: 18px;
+    text-shadow: 0 0 14px rgba(0,247,255,.6);
+    animation: pulsoIcono 1.8s ease-in-out infinite;
+}
+
+.titulo-mantenimiento {
+    margin: 0 0 15px;
+    color: #00f7ff;
+    font-size: clamp(21px, 5vw, 34px);
+    font-weight: 900;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    text-shadow: 0 0 15px rgba(0,247,255,.4);
+}
+
+.texto-mantenimiento {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(16px, 4vw, 23px);
+    font-weight: 900;
+    letter-spacing: .5px;
+}
+
+@keyframes entradaAviso {
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes brilloAviso {
+    from {
+        box-shadow: 0 0 14px rgba(0,247,255,.25);
+    }
+    to {
+        box-shadow: 0 0 30px rgba(0,247,255,.6);
+    }
+}
+
+@keyframes pulsoIcono {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .aviso-mantenimiento,
+    .icono-seguridad {
+        animation: none;
+    }
+}
+</style>
 </head>
 
 <body>
@@ -15,156 +331,7 @@
     <div class="line"></div>
 </header>
 
-<main id="lista"><article class="card">
-        <div class="estado disponible">
-            ● ARCHIVO DISPONIBLE
-        </div>
-
-        <h2 class="titulo">FreeFire 2019 - Samel Project</h2>
-
-        <div class="dato">
-            <span class="etiqueta">AVISO</span>
-            <div class="valor aviso">
-                Actualizado a su última versión disponible.
-            </div>
-        </div>
-
-        <div class="dato">
-            <span class="etiqueta">DISPOSITIVO</span>
-            <div class="valor">
-                ANDROID y PC
-            </div>
-        </div>
-
-        <div class="dato">
-            <span class="etiqueta">FECHA</span>
-            <div class="valor">
-                18/11/2026
-            </div>
-        </div>
-
-        <div class="dato">
-            <span class="etiqueta">KEY DE ACCESO</span>
-
-            <div class="key-fila">
-                <div class="key-texto">
-                    Genera tu key free
-                </div>
-
-                
-            </div>
-        </div>
-
-        <div class="botones">
-
-            <a class="boton descargar" href="https://www.mediafire.com/file/7r8boxwda1ui8qw/FreeFire+2019+-+Project+Samel.apk/file" target="_blank" rel="noopener noreferrer">
-                    📥 DOWNLOAD
-                   </a>
-
-            <a class="boton getkey" href="https://discord.gg/projectsamelcorporation" target="_blank" rel="noopener noreferrer">
-                    🔑 GET KEY FREE
-                   </a>
-
-        </div>
-    </article><article class="card">
-        <div class="estado disponible">
-            ● ARCHIVO DISPONIBLE
-        </div>
-
-        <h2 class="titulo">FreeFire Max</h2>
-
-        <div class="dato">
-            <span class="etiqueta">AVISO</span>
-            <div class="valor aviso">
-                Actualizado a su última versión disponible.
-            </div>
-        </div>
-
-        <div class="dato">
-            <span class="etiqueta">DISPOSITIVO</span>
-            <div class="valor">
-                ANDROID
-            </div>
-        </div>
-
-        <div class="dato">
-            <span class="etiqueta">FECHA</span>
-            <div class="valor">
-                18/11/2026
-            </div>
-        </div>
-
-        <div class="dato">
-            <span class="etiqueta">KEY DE ACCESO</span>
-
-            <div class="key-fila">
-                <div class="key-texto">
-                    Genera tu key
-                </div>
-
-                
-            </div>
-        </div>
-
-        <div class="botones">
-
-            <a class="boton descargar" href="https://www.mediafire.com/file/h5q3d67041ohixd/FreeFire+Max.apks/file" target="_blank" rel="noopener noreferrer">
-                    📥 DOWNLOAD
-                   </a>
-
-            
-
-        </div>
-    </article><article class="card">
-        <div class="estado disponible">
-            ● ARCHIVO DISPONIBLE
-        </div>
-
-        <h2 class="titulo">M1NX NOT ROOT</h2>
-
-        <div class="dato">
-            <span class="etiqueta">AVISO</span>
-            <div class="valor aviso">
-                .
-            </div>
-        </div>
-
-        <div class="dato">
-            <span class="etiqueta">DISPOSITIVO</span>
-            <div class="valor">
-                ANDROID
-            </div>
-        </div>
-
-        <div class="dato">
-            <span class="etiqueta">FECHA</span>
-            <div class="valor">
-                18/11/2026
-            </div>
-        </div>
-
-        <div class="dato">
-            <span class="etiqueta">KEY DE ACCESO</span>
-
-            <div class="key-fila">
-                <div class="key-texto">
-                    M1NX
-                </div>
-
-                <button class="boton copy" type="button">COPY</button>
-            </div>
-        </div>
-
-        <div class="botones">
-
-            <a class="boton descargar" href="https://www.mediafire.com/file/qgppxuze2fjfy7m/M1NX+Not+Root.apk/file" target="_blank" rel="noopener noreferrer">
-                    📥 DOWNLOAD
-                   </a>
-
-            
-
-        </div>
-    </article></main>
+<main id="lista"></main>
 
 <footer>
     SENSI HANZX • CENTRO DE DESCARGAS
@@ -183,8 +350,262 @@
     </div>
 </section>
 
+<script>
+
+/* =========================================
+   CONFIGURACIÓN DE MANTENIMIENTO
+
+   true  = ACTIVADO
+   false = DESACTIVADO
+   ========================================= */
+
+const mantenimiento = false;
 
 
+/* =========================================
+   LISTA DE ARCHIVOS
+   ========================================= */
+
+const archivos = [
+
+    {
+        titulo: "FreeFire 2019 - Samel Project",
+        estado: "disponible",
+        aviso: "Actualizado a su última versión disponible.",
+        dispositivo: "ANDROID y PC",
+        fecha: "18/11/2026",
+        key: "Genera tu key free",
+
+        enlaceDescarga: "https://www.mediafire.com/file/7r8boxwda1ui8qw/FreeFire+2019+-+Project+Samel.apk/file",
+        enlaceKey: "https://discord.gg/projectsamelcorporation",
+        enlaceCopy: ""
+    },
+
+    {
+        titulo: "FreeFire Max",
+        estado: "disponible",
+        aviso: "Actualizado a su última versión disponible.",
+        dispositivo: "ANDROID",
+        fecha: "18/11/2026",
+        key: "Genera tu key",
+
+        enlaceDescarga: "https://www.mediafire.com/file/h5q3d67041ohixd/FreeFire+Max.apks/file",
+        enlaceKey: "",
+        enlaceCopy: ""
+    },
+
+    {
+        titulo: "M1NX NOT ROOT",
+        estado: "disponible",
+        aviso: ".",
+        dispositivo: "ANDROID",
+        fecha: "18/11/2026",
+        key: "M1NX",
+
+        enlaceDescarga: "https://www.mediafire.com/file/qgppxuze2fjfy7m/M1NX+Not+Root.apk/file",
+        enlaceKey: "",
+        enlaceCopy: "M1NX"
+    },
+
+];
 
 
-</body></html>
+/* =========================================
+   ACTIVAR O DESACTIVAR MANTENIMIENTO
+   ========================================= */
+
+const lista = document.getElementById("lista");
+const pantallaMantenimiento =
+    document.getElementById("pantallaMantenimiento");
+
+if (mantenimiento === true) {
+    pantallaMantenimiento.classList.add("activo");
+    document.body.style.overflow = "hidden";
+}
+
+
+/* =========================================
+   FUNCIONES DE LA PÁGINA
+   ========================================= */
+
+function escapar(texto) {
+    return String(texto ?? "").replace(/[&<>"']/g, caracter => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[caracter]);
+}
+
+const estados = {
+    disponible: {
+        texto: "● ARCHIVO DISPONIBLE",
+        clase: "disponible"
+    },
+    mantenimiento: {
+        texto: "● ARCHIVO EN MANTENIMIENTO",
+        clase: "mantenimiento"
+    },
+    parchado: {
+        texto: "● ARCHIVO PARCHADO",
+        clase: "parchado"
+    }
+};
+
+function crearTarjeta(archivo) {
+
+    const tarjeta = document.createElement("article");
+    tarjeta.className = "card";
+
+    const estado = estados[archivo.estado] || estados.disponible;
+
+    const titulo = escapar(archivo.titulo);
+    const aviso = escapar(archivo.aviso);
+    const dispositivo = escapar(archivo.dispositivo);
+    const fecha = escapar(archivo.fecha);
+    const key = escapar(archivo.key);
+    const enlaceDescarga = escapar(archivo.enlaceDescarga);
+
+    const enlaceKey = String(archivo.enlaceKey || "").trim();
+    const enlaceCopy = String(archivo.enlaceCopy || "").trim();
+
+    tarjeta.innerHTML = `
+        <div class="estado ${estado.clase}">
+            ${estado.texto}
+        </div>
+
+        <h2 class="titulo">${titulo}</h2>
+
+        <div class="dato">
+            <span class="etiqueta">AVISO</span>
+            <div class="valor aviso">
+                ${aviso || "Sin aviso."}
+            </div>
+        </div>
+
+        <div class="dato">
+            <span class="etiqueta">DISPOSITIVO</span>
+            <div class="valor">
+                ${dispositivo || "No especificado"}
+            </div>
+        </div>
+
+        <div class="dato">
+            <span class="etiqueta">FECHA</span>
+            <div class="valor">
+                ${fecha || "No especificada"}
+            </div>
+        </div>
+
+        <div class="dato">
+            <span class="etiqueta">KEY DE ACCESO</span>
+
+            <div class="key-fila">
+                <div class="key-texto">
+                    ${key || "No especificada"}
+                </div>
+
+                ${
+                    enlaceCopy
+                    ? `<button class="boton copy" type="button">COPY</button>`
+                    : ""
+                }
+            </div>
+        </div>
+
+        <div class="botones">
+
+            ${
+                enlaceDescarga
+                ? `<a class="boton descargar"
+                    href="${enlaceDescarga}"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    📥 DOWNLOAD
+                   </a>`
+                : ""
+            }
+
+            ${
+                enlaceKey
+                ? `<a class="boton getkey"
+                    href="${escapar(enlaceKey)}"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    🔑 GET KEY FREE
+                   </a>`
+                : ""
+            }
+
+        </div>
+    `;
+
+    const botonCopy = tarjeta.querySelector(".copy");
+
+    if (botonCopy) {
+
+        botonCopy.addEventListener("click", async () => {
+
+            try {
+
+                if (navigator.clipboard && window.isSecureContext) {
+
+                    await navigator.clipboard.writeText(enlaceCopy);
+
+                } else {
+
+                    const temporal = document.createElement("textarea");
+
+                    temporal.value = enlaceCopy;
+                    temporal.style.position = "fixed";
+                    temporal.style.opacity = "0";
+
+                    document.body.appendChild(temporal);
+                    temporal.select();
+
+                    const copiado = document.execCommand("copy");
+
+                    temporal.remove();
+
+                    if (!copiado) {
+                        throw new Error("No se pudo copiar");
+                    }
+                }
+
+                botonCopy.textContent = "COPIADO ✓";
+
+                setTimeout(() => {
+                    botonCopy.textContent = "COPY";
+                }, 1500);
+
+            } catch (error) {
+
+                botonCopy.textContent = "NO SE PUDO COPIAR";
+
+                setTimeout(() => {
+                    botonCopy.textContent = "COPY";
+                }, 1800);
+
+            }
+
+        });
+
+    }
+
+    return tarjeta;
+}
+
+
+/* =========================================
+   MOSTRAR LOS ARCHIVOS
+   ========================================= */
+
+archivos.forEach(archivo => {
+    lista.appendChild(crearTarjeta(archivo));
+});
+
+</script>
+
+</body>
+    </html>
